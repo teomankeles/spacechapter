@@ -1,0 +1,55 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  date: string;
+  readingTime: string;
+  summary: string;
+  thumbnail: string;
+  thumbnailAlt?: string;
+  category?: string;
+  tags?: string[];
+}
+
+const {
+  href,
+  title,
+  date,
+  readingTime,
+  summary,
+  thumbnail,
+  thumbnailAlt,
+  category,
+  tags = [],
+} = Astro.props;
+---
+
+<li class="entry-row" data-category={category}>
+  <a href={href} class="entry-thumb-link" tabindex="-1" aria-hidden="true">
+    <img
+      src={thumbnail}
+      alt={thumbnailAlt || title}
+      width="120"
+      height="80"
+      loading="lazy"
+      class="entry-thumb"
+    />
+  </a>
+  <div class="entry-body">
+    <h2 class="entry-title">
+      <a href={href}>{title}</a>
+    </h2>
+    <div class="entry-meta">
+      <time datetime={date}>{date}</time>
+      <span aria-hidden="true">&middot;</span>
+      <span>{readingTime}</span>
+      {tags.length > 0 && (
+        <>
+          <span aria-hidden="true">&middot;</span>
+          <span>{tags.join(', ')}</span>
+        </>
+      )}
+    </div>
+    <p class="entry-summary">{summary}</p>
+  </div>
+</li>

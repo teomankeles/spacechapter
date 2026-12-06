@@ -1,0 +1,86 @@
+---
+interface Props {
+  id: string | number;
+}
+
+const { id } = Astro.props;
+---
+
+<span class="fn-wrap" data-footnote>
+  <button
+    type="button"
+    class="fn-trigger"
+    aria-expanded="false"
+    aria-label={`Footnote ${id}`}
+  >
+    <sup>[{id}]</sup>
+  </button>
+  <span class="fn-popover" role="tooltip" hidden>
+    <span class="fn-label">[{id}]</span>{' '}
+    <slot />
+  </span>
+</span>
+
+<style>
+  .fn-wrap {
+    position: relative;
+    display: inline;
+  }
+
+  .fn-trigger {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0 0.08em;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78em;
+    line-height: 1;
+    color: var(--text-primary);
+    cursor: pointer;
+    vertical-align: baseline;
+  }
+
+  .fn-trigger sup {
+    font-size: inherit;
+    line-height: 0;
+  }
+
+  .fn-trigger:hover,
+  .fn-trigger:focus-visible {
+    text-decoration: underline;
+    outline: none;
+  }
+
+  .fn-popover {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.45rem);
+    transform: translateX(-50%);
+    z-index: 40;
+    width: max-content;
+    max-width: min(320px, calc(100vw - 2rem));
+    padding: 0.55rem 0.75rem;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    border: 1px solid var(--text-primary);
+    font-family: var(--font-serif);
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+    pointer-events: auto;
+  }
+
+  .fn-popover[hidden] {
+    display: none;
+  }
+
+  .fn-label {
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    color: var(--text-secondary);
+  }
+</style>

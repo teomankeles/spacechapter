@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About — spacechapter"
+  description="About the author, amateur radio station, and engineering notebook."
+>
+  <article class="about-page prose">
+    <h1 class="about-name">[Full Name]</h1>
+    <p class="about-callsign mono">[Amateur Radio Callsign]</p>
+
+    <p>[Bio paragraph]</p>
+
+    <h2>Interests</h2>
+    <ul>
+      <li>[Interests list]</li>
+    </ul>
+
+    <h2>Station &amp; Lab Equipment</h2>
+    <ul>
+      <li>[Station / Lab Equipment list]</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <p>
+      Direct correspondence via ProtonMail:
+      <a href="mailto:your-email@proton.me" class="mono">[your-email@proton.me]</a>
+    </p>
+
+    <p class="now-cta">
+      <a href="/now" class="now-button">What I&apos;m doing now &rarr;</a>
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .about-name {
+    margin: 0 0 0.25rem;
+    font-size: 1.65rem;
+  }
+
+  .about-callsign {
+    margin: 0 0 1.25rem;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  .about-page h2 {
+    font-size: 1.15rem;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .now-cta {
+    margin-top: 1.75rem;
+  }
+
+  .now-button {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--text-primary);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  .now-button:hover {
+    text-decoration: underline;
+  }
+</style>

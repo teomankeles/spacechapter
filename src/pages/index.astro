@@ -1,0 +1,104 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FibonacciSpiral from '../components/FibonacciSpiral.astro';
+import EntryRow from '../components/EntryRow.astro';
+import { formatDateISO, getReadingTime } from '../utils/content';
+
+const allArticles = await getCollection('articles', ({ data }) => !data.draft);
+const latestArticles = allArticles
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 10);
+---
+
+<BaseLayout title="spacechapter">
+  <section class="hero-split" aria-label="Introduction">
+    <div class="hero-spiral">
+      <FibonacciSpiral />
+    </div>
+    <div class="hero-welcome">
+      <p class="welcome-word">welcome</p>
+    </div>
+  </section>
+
+  <section class="latest-articles" aria-label="Latest articles">
+    <h1 class="section-heading">Latest Articles</h1>
+    {latestArticles.length === 0 ? (
+      <p class="empty-state">No articles published yet.</p>
+    ) : (
+      <ul class="entry-list">
+        {latestArticles.map((entry) => (
+          <EntryRow
+            href={`/articles/${entry.id}`}
+            title={entry.data.title}
+            date={formatDateISO(entry.data.date)}
+            readingTime={getReadingTime(entry.body)}
+            summary={entry.data.summary}
+            thumbnail={entry.data.thumbnail}
+            thumbnailAlt={entry.data.thumbnailAlt}
+          />
+        ))}
+      </ul>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-split {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-spiral {
+    flex: 0 0 65%;
+    min-width: 0;
+  }
+
+  .hero-welcome {
+    flex: 1 1 35%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .welcome-word {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+  }
+
+  .section-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin: 0 0 0.85rem;
+  }
+
+  .empty-state {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 560px) {
+    .hero-split {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-spiral,
+    .hero-welcome {
+      flex: none;
+      width: 100%;
+    }
+  }
+</style>

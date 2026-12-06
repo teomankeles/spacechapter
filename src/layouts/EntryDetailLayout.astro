@@ -1,0 +1,295 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import Lightbox from '../components/Lightbox.astro';
+import Giscus from '../components/Giscus.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  date: string;
+  category: string;
+  readingTime: string;
+  headings: MarkdownHeading[];
+}
+
+const { title, description, date, category, readingTime, headings } = Astro.props;
+---
+
+<BaseLayout title={`${title} — spacechapter`} description={description}>
+  <div
+    slot="top"
+    id="reading-progress"
+    class="reading-progress"
+    aria-hidden="true"
+  ></div>
+
+  <article class="detail-article">
+    <header class="article-header">
+      <h1 class="article-title">{title}</h1>
+      <div class="article-meta">
+        <time datetime={date}>{date}</time>
+        <span aria-hidden="true">&middot;</span>
+        <span class="category-badge">{category}</span>
+        <span aria-hidden="true">&middot;</span>
+        <span class="mono">{readingTime}</span>
+      </div>
+    </header>
+
+    <TableOfContents headings={headings} />
+
+    <div class="prose" id="article-prose">
+      <slot />
+    </div>
+
+    <Giscus />
+  </article>
+
+  <Lightbox />
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    /* 1. Top reading progress bar */
+    var progressBar = document.getElementById('reading-progress');
+    function updateProgress() {
+      if (!progressBar) return;
+      var scrollTop = window.scrollY || document.documentElement.scrollTop;
+      var docHeight =
+        document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      progressBar.style.width = pct.toFixed(2) + '%';
+    }
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress, { passive: true });
+    updateProgress();
+
+    /* 2. TOC active heading highlighting via IntersectionObserver */
+    var prose = document.getElementById('article-prose');
+    if (prose) {
+      var headingEls = prose.querySelectorAll('h2[id], h3[id]');
+      var tocLinks = document.querySelectorAll('[data-toc-link]');
+
+      function setActiveToc(slug) {
+        tocLinks.forEach(function (link) {
+          link.classList.toggle('is-active', link.getAttribute('data-toc-link') === slug);
+        });
+      }
+
+      if (headingEls.length > 0 && 'IntersectionObserver' in window) {
+        var visibleIds = new Set();
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                visibleIds.add(entry.target.id);
+              } else {
+                visibleIds.delete(entry.target.id);
+              }
+            });
+            for (var i = 0; i < headingEls.length; i++) {
+              if (visibleIds.has(headingEls[i].id)) {
+                setActiveToc(headingEls[i].id);
+                break;
+              }
+            }
+          },
+          { rootMargin: '-10% 0px -70% 0px', threshold: 0 }
+        );
+        headingEls.forEach(function (el) {
+          observer.observe(el);
+        });
+      }
+
+      /* 3. Enhance Shiki code blocks with language badge + Copy button */
+      prose.querySelectorAll('pre.astro-code').forEach(function (pre) {
+        if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrapper')) return;
+        var lang = pre.getAttribute('data-language') || 'text';
+        var wrapper = document.createElement('div');
+        wrapper.className = 'code-block-wrapper';
+
+        var bar = document.createElement('div');
+        bar.className = 'code-block-header';
+
+        var langBadge = document.createElement('span');
+        langBadge.textContent = lang;
+
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'code-copy-btn';
+        copyBtn.textContent = 'Copy';
+
+        copyBtn.addEventListener('click', function () {
+          var codeEl = pre.querySelector('code');
+          var text = codeEl ? codeEl.innerText : pre.innerText;
+          navigator.clipboard.writeText(text).then(function () {
+            copyBtn.textContent = 'Copied!';
+            setTimeout(function () {
+              copyBtn.textContent = 'Copy';
+            }, 1800);
+          });
+        });
+
+        bar.appendChild(langBadge);
+        bar.appendChild(copyBtn);
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(bar);
+        wrapper.appendChild(pre);
+      });
+
+      /* 4. Hover + tap-to-toggle Footnotes with viewport edge clamping */
+      var footnotes = prose.querySelectorAll('[data-footnote]');
+      function closeAllFootnotes(except) {
+        footnotes.forEach(function (fn) {
+          if (fn === except) return;
+          var pop = fn.querySelector('.fn-popover');
+          var btn = fn.querySelector('.fn-trigger');
+          if (pop) pop.hidden = true;
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      function positionPopover(pop) {
+        pop.style.left = '50%';
+        pop.style.transform = 'translateX(-50%)';
+        var rect = pop.getBoundingClientRect();
+        var shift = 0;
+        if (rect.left < 12) shift = 12 - rect.left;
+        if (rect.right > window.innerWidth - 12) shift = window.innerWidth - 12 - rect.right;
+        if (shift !== 0) {
+          pop.style.transform = 'translateX(calc(-50% + ' + shift + 'px))';
+        }
+      }
+
+      footnotes.forEach(function (fn) {
+        var btn = fn.querySelector('.fn-trigger');
+        var pop = fn.querySelector('.fn-popover');
+        if (!btn || !pop) return;
+
+        var pinned = false;
+
+        function show() {
+          pop.hidden = false;
+          btn.setAttribute('aria-expanded', 'true');
+          positionPopover(pop);
+        }
+
+        function hide() {
+          if (pinned) return;
+          pop.hidden = true;
+          btn.setAttribute('aria-expanded', 'false');
+        }
+
+        fn.addEventListener('mouseenter', function () {
+          show();
+        });
+
+        fn.addEventListener('mouseleave', function () {
+          pinned = false;
+          hide();
+        });
+
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var willOpen = pop.hidden || !pinned;
+          closeAllFootnotes(fn);
+          if (willOpen) {
+            pinned = true;
+            show();
+          } else {
+            pinned = false;
+            pop.hidden = true;
+            btn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest || !e.target.closest('[data-footnote]')) {
+          closeAllFootnotes(null);
+        }
+      });
+
+      /* 5. Fullscreen Lightbox for prose images */
+      var lightbox = document.getElementById('image-lightbox');
+      var lbImg = document.getElementById('lightbox-img');
+      var lbCap = document.getElementById('lightbox-caption');
+      var lbClose = document.getElementById('lightbox-close');
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.hidden = true;
+        if (lbImg) lbImg.src = '';
+      }
+
+      if (lightbox && lbImg && lbClose) {
+        prose.querySelectorAll('img').forEach(function (img) {
+          img.addEventListener('click', function () {
+            lbImg.src = img.currentSrc || img.src;
+            lbImg.alt = img.alt || '';
+            if (lbCap) lbCap.textContent = img.alt || '';
+            lightbox.hidden = false;
+          });
+        });
+
+        lbClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', function (e) {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeAllFootnotes(null);
+          closeLightbox();
+        }
+      });
+    }
+  })();
+</script>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 2px;
+    background-color: var(--text-primary);
+    z-index: 90;
+    pointer-events: none;
+  }
+
+  .article-header {
+    margin-bottom: 1.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .article-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.75rem;
+    line-height: 1.22;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+  }
+
+  .article-meta time {
+    font-family: var(--font-mono);
+  }
+
+  .category-badge {
+    border: 1px solid var(--border);
+    padding: 0.05rem 0.45rem;
+    font-size: 0.8rem;
+    color: var(--text-primary);
+  }
+</style>

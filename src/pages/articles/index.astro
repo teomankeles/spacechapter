@@ -1,0 +1,139 @@
+---
+import { getCollection } from 'astro:content';
+import { ARTICLE_CATEGORIES } from '../../content.config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntryRow from '../../components/EntryRow.astro';
+import { formatDateISO, getReadingTime } from '../../utils/content';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const categories = ['All', ...ARTICLE_CATEGORIES] as const;
+---
+
+<BaseLayout
+  title="Articles — spacechapter"
+  description="Technical notes on RF engineering, antennas, DSP, and radio astronomy."
+>
+  <section aria-label="Articles">
+    <h1 class="page-title">Articles</h1>
+
+    <div class="category-filters" role="group" aria-label="Filter articles by category">
+      {categories.map((cat, idx) => (
+        <button
+          type="button"
+          class:list={['filter-btn', { 'is-active': idx === 0 }]}
+          data-filter={cat}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          {cat}
+        </button>
+      ))}
+    </div>
+
+    {articles.length === 0 ? (
+      <p class="empty-message" id="articles-empty">
+        No articles published yet.
+      </p>
+    ) : (
+      <>
+        <ul class="entry-list" id="articles-list">
+          {articles.map((entry) => (
+            <EntryRow
+              href={`/articles/${entry.id}`}
+              title={entry.data.title}
+              date={formatDateISO(entry.data.date)}
+              readingTime={getReadingTime(entry.body)}
+              summary={entry.data.summary}
+              thumbnail={entry.data.thumbnail}
+              thumbnailAlt={entry.data.thumbnailAlt}
+              category={entry.data.category}
+            />
+          ))}
+        </ul>
+
+        <p class="empty-message" id="articles-empty" hidden>
+          No articles published in this category yet.
+        </p>
+      </>
+    )}
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var buttons = document.querySelectorAll('.filter-btn[data-filter]');
+    var rows = document.querySelectorAll('#articles-list .entry-row[data-category]');
+    var emptyMsg = document.getElementById('articles-empty');
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var selected = btn.getAttribute('data-filter');
+        buttons.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        if (rows.length === 0) return;
+
+        var visibleCount = 0;
+        rows.forEach(function (row) {
+          var match = selected === 'All' || row.getAttribute('data-category') === selected;
+          row.style.display = match ? '' : 'none';
+          if (match) visibleCount++;
+        });
+
+        if (emptyMsg) {
+          emptyMsg.hidden = visibleCount > 0;
+        }
+      });
+    });
+  })();
+</script>
+
+<style>
+  .page-title {
+    margin: 0 0 1rem;
+    font-size: 1.65rem;
+  }
+
+  .category-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.4rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filter-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0.15rem 0;
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .filter-btn:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .filter-btn.is-active {
+    color: var(--text-primary);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .empty-message {
+    margin-top: 1.5rem;
+    color: var(--text-secondary);
+  }
+</style>

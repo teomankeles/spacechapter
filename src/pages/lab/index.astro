@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntryRow from '../../components/EntryRow.astro';
+import { formatDateISO, getReadingTime } from '../../utils/content';
+
+const labEntries = (await getCollection('lab', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<BaseLayout
+  title="Lab — spacechapter"
+  description="Hardware builds, antenna experiments, and SDR bench logs."
+>
+  <section aria-label="Lab notebook">
+    <h1 class="page-title">Lab</h1>
+    <p class="page-intro">
+      Hardware builds, antenna tuning measurements, and SDR bench notes.
+    </p>
+
+    {labEntries.length === 0 ? (
+      <p class="empty-state">No lab entries yet.</p>
+    ) : (
+      <ul class="entry-list">
+        {labEntries.map((entry) => (
+          <EntryRow
+            href={`/lab/${entry.id}`}
+            title={entry.data.title}
+            date={formatDateISO(entry.data.date)}
+            readingTime={getReadingTime(entry.body)}
+            summary={entry.data.summary}
+            thumbnail={entry.data.thumbnail}
+            thumbnailAlt={entry.data.thumbnailAlt}
+            tags={entry.data.tags}
+          />
+        ))}
+      </ul>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .page-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.65rem;
+  }
+
+  .page-intro {
+    margin: 0 0 1.4rem;
+    color: var(--text-secondary);
+  }
+
+  .empty-state {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+</style>

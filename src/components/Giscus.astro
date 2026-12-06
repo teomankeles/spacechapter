@@ -1,0 +1,75 @@
+---
+/**
+ * Giscus (GitHub Discussions) configuration.
+ * Replace these placeholders with values generated at https://giscus.app
+ * after enabling GitHub Discussions on your repository.
+ */
+const GISCUS_REPO = 'teomankeles/spacechapter';
+const GISCUS_REPO_ID = 'R_kgDOV5Dd0A';
+const GISCUS_CATEGORY = 'General';
+const GISCUS_CATEGORY_ID = 'DIC_kwDOV5Dd0M4DMz0x';
+---
+
+<section class="comments-section" aria-label="Comments">
+  <h2 class="comments-heading">Discussion</h2>
+  <div
+    id="giscus-container"
+    data-repo={GISCUS_REPO}
+    data-repo-id={GISCUS_REPO_ID}
+    data-category={GISCUS_CATEGORY}
+    data-category-id={GISCUS_CATEGORY_ID}
+  ></div>
+</section>
+
+<script is:inline>
+  (function () {
+    var container = document.getElementById('giscus-container');
+    if (!container) return;
+
+    var current = document.documentElement.getAttribute('data-theme');
+    var initialTheme = current === 'white' ? 'light' : 'dark';
+
+    var script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.setAttribute('data-repo', container.getAttribute('data-repo') || '');
+    script.setAttribute('data-repo-id', container.getAttribute('data-repo-id') || '');
+    script.setAttribute('data-category', container.getAttribute('data-category') || 'General');
+    script.setAttribute('data-category-id', container.getAttribute('data-category-id') || '');
+    script.setAttribute('data-mapping', 'pathname');
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'bottom');
+    script.setAttribute('data-theme', initialTheme);
+    script.setAttribute('data-lang', 'en');
+    script.setAttribute('crossorigin', 'anonymous');
+    script.async = true;
+
+    container.appendChild(script);
+
+    window.addEventListener('themechange', function (e) {
+      var theme = e && e.detail ? e.detail.theme : 'white';
+      var giscusTheme = theme === 'white' ? 'light' : 'dark';
+      var iframe = document.querySelector('iframe.giscus-frame');
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage(
+          { giscus: { setConfig: { theme: giscusTheme } } },
+          'https://giscus.app'
+        );
+      }
+    });
+  })();
+</script>
+
+<style>
+  .comments-section {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .comments-heading {
+    margin: 0 0 1rem;
+    font-size: 1.15rem;
+  }
+</style>

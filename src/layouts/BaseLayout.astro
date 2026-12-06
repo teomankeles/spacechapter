@@ -1,0 +1,72 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Technical blog and engineering notebook on RF systems, signal processing, and radio astronomy.',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-theme="white">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Preload primary self-hosted Latin Modern Roman font -->
+    <link
+      rel="preload"
+      href="/fonts/lmroman10-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <!-- Synchronous inline script to apply saved theme before first paint (zero FOUC) -->
+    <script is:inline>
+      (function () {
+        var VALID = ['white', 'black', 'navy'];
+        try {
+          var saved = localStorage.getItem('spacechapter-theme');
+          if (saved && VALID.indexOf(saved) !== -1) {
+            document.documentElement.setAttribute('data-theme', saved);
+            return;
+          }
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', 'white');
+      })();
+    </script>
+
+    <!--
+      Cloudflare Web Analytics (Zero Cookies, Privacy-First)
+      Replace YOUR_CLOUDFLARE_WEB_ANALYTICS_TOKEN with your site's beacon token
+      from Cloudflare Dashboard -> Analytics & Logs -> Web Analytics -> Add a site.
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "YOUR_CLOUDFLARE_WEB_ANALYTICS_TOKEN"}'
+    ></script>
+    -->
+  </head>
+  <body>
+    <slot name="top" />
+    <div class="site-container">
+      <Header currentPath={Astro.url.pathname} />
+      <main>
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

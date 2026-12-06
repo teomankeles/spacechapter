@@ -1,0 +1,337 @@
+---
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/articles', label: 'Articles' },
+  { href: '/lab', label: 'Lab' },
+  { href: '/about', label: 'About' },
+];
+
+const isActive = (href: string) => {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+};
+
+const themes = [
+  { id: 'white', label: 'White' },
+  { id: 'black', label: 'Black' },
+  { id: 'navy', label: 'Navy' },
+] as const;
+---
+
+<header class="masthead">
+  <a href="/" class="brand">spacechapter</a>
+
+  <div class="masthead-right">
+    <nav class="main-nav" aria-label="Primary navigation">
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          class:list={['nav-link', { active: isActive(link.href) }]}
+          aria-current={isActive(link.href) ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <span class="nav-divider" aria-hidden="true">|</span>
+
+    <div class="theme-dropdown" data-theme-dropdown>
+      <button
+        type="button"
+        class="theme-trigger"
+        id="theme-menu-trigger"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        aria-controls="theme-menu-panel"
+      >
+        Themes
+      </button>
+
+      <div
+        class="theme-menu"
+        id="theme-menu-panel"
+        role="menu"
+        aria-labelledby="theme-menu-trigger"
+        hidden
+      >
+        {themes.map((t) => (
+          <button
+            type="button"
+            class="theme-option"
+            role="menuitemradio"
+            aria-checked="false"
+            data-theme-value={t.id}
+          >
+            <span class="theme-marker" aria-hidden="true">&bull;</span>
+            <span class="theme-label">{t.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    var STORAGE_KEY = 'spacechapter-theme';
+    var VALID_THEMES = ['white', 'black', 'navy'];
+
+    var dropdown = document.querySelector('[data-theme-dropdown]');
+    var trigger = document.getElementById('theme-menu-trigger');
+    var panel = document.getElementById('theme-menu-panel');
+    var options = document.querySelectorAll('.theme-option[data-theme-value]');
+
+    function getActiveTheme() {
+      var attr = document.documentElement.getAttribute('data-theme');
+      return VALID_THEMES.indexOf(attr) !== -1 ? attr : 'white';
+    }
+
+    function updateMenuState(theme) {
+      options.forEach(function (opt) {
+        var isSelected = opt.getAttribute('data-theme-value') === theme;
+        opt.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+        opt.classList.toggle('is-active', isSelected);
+      });
+    }
+
+    function syncGiscusTheme(theme) {
+      var iframe = document.querySelector('iframe.giscus-frame');
+      if (!iframe || !iframe.contentWindow) return;
+      var giscusTheme = theme === 'white' ? 'light' : 'dark';
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: giscusTheme } } },
+        'https://giscus.app'
+      );
+    }
+
+    function applyTheme(theme) {
+      if (VALID_THEMES.indexOf(theme) === -1) theme = 'white';
+      document.documentElement.setAttribute('data-theme', theme);
+      try {
+        localStorage.setItem(STORAGE_KEY, theme);
+      } catch (e) {}
+      updateMenuState(theme);
+      syncGiscusTheme(theme);
+      window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: theme } }));
+    }
+
+    function setOpen(isOpen) {
+      if (!trigger || !panel) return;
+      panel.hidden = !isOpen;
+      trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    updateMenuState(getActiveTheme());
+
+    if (trigger && panel) {
+      trigger.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setOpen(panel.hidden);
+      });
+    }
+
+    options.forEach(function (opt) {
+      opt.addEventListener('click', function () {
+        var nextTheme = opt.getAttribute('data-theme-value');
+        if (nextTheme) applyTheme(nextTheme);
+        setOpen(false);
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!dropdown || !panel || panel.hidden) return;
+      if (!dropdown.contains(e.target)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && panel && !panel.hidden) {
+        setOpen(false);
+        if (trigger) trigger.focus();
+      }
+    });
+  })();
+</script>
+
+<style>
+  .masthead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem 0 0.85rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+
+  .brand {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .brand:hover {
+    text-decoration: underline;
+  }
+
+  .masthead-right {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.94rem;
+  }
+
+  .main-nav {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+  }
+
+  .nav-link {
+    color: var(--text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    color: var(--text-primary);
+  }
+
+  .nav-link.active {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .nav-divider {
+    color: var(--border);
+    user-select: none;
+  }
+
+  .theme-dropdown {
+    position: relative;
+    display: inline-block;
+  }
+
+  .theme-trigger {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: inherit;
+    line-height: inherit;
+    color: var(--text-secondary);
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .theme-trigger:hover,
+  .theme-trigger[aria-expanded='true'] {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .theme-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 50;
+    min-width: 112px;
+    padding: 0.2rem 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 0;
+  }
+
+  .theme-menu[hidden] {
+    display: none;
+  }
+
+  .theme-option {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    width: 100%;
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0.3rem 0.7rem;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .theme-option:hover {
+    color: var(--text-primary);
+  }
+
+  .theme-option:hover .theme-label {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .theme-marker {
+    visibility: hidden;
+    color: var(--text-primary);
+  }
+
+  .theme-option.is-active {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .theme-option.is-active .theme-marker {
+    visibility: visible;
+  }
+
+  .theme-option.is-active .theme-label {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  @media (max-width: 600px) {
+    .masthead {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding-top: 1.15rem;
+    }
+
+    .masthead-right {
+      width: 100%;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+    }
+
+    .main-nav {
+      gap: 0.65rem;
+    }
+
+    .nav-divider {
+      display: none;
+    }
+  }
+</style>

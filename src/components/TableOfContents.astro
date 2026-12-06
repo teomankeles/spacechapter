@@ -1,0 +1,128 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{tocHeadings.length > 0 && (
+  <>
+    <!-- Desktop PDF-style left-margin TOC (>= 1180px) -->
+    <aside class="toc-margin" aria-label="Table of contents">
+      <div class="toc-heading">Contents</div>
+      <nav>
+        <ul class="toc-list">
+          {tocHeadings.map((h) => (
+            <li class:list={['toc-item', { 'toc-sub': h.depth === 3 }]}>
+              <a href={`#${h.slug}`} class="toc-link" data-toc-link={h.slug}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Mobile / compact disclosure TOC (< 1180px) -->
+    <details class="toc-mobile">
+      <summary class="toc-mobile-summary">Contents</summary>
+      <nav aria-label="Table of contents">
+        <ul class="toc-list">
+          {tocHeadings.map((h) => (
+            <li class:list={['toc-item', { 'toc-sub': h.depth === 3 }]}>
+              <a href={`#${h.slug}`} class="toc-link" data-toc-link={h.slug}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  </>
+)}
+
+<style>
+  .toc-margin {
+    display: none;
+  }
+
+  .toc-mobile {
+    margin: 0 0 1.75rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--border);
+  }
+
+  .toc-mobile-summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .toc-mobile .toc-list {
+    margin-top: 0.6rem;
+  }
+
+  .toc-heading {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .toc-item {
+    margin-bottom: 0.32rem;
+    line-height: 1.35;
+  }
+
+  .toc-sub {
+    padding-left: 0.85rem;
+  }
+
+  .toc-link {
+    display: inline-block;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .toc-link:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+  }
+
+  .toc-link.is-active {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  @media (min-width: 1180px) {
+    .toc-mobile {
+      display: none;
+    }
+
+    .toc-margin {
+      display: block;
+      position: fixed;
+      top: 5.5rem;
+      right: calc(50% + 360px + 2rem);
+      width: min(210px, calc(50vw - 360px - 3rem));
+      max-height: calc(100vh - 7rem);
+      overflow-y: auto;
+    }
+  }
+</style>
