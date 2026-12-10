@@ -1,40 +1,87 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const albums = [
+  {
+    src: '/images/music/frenesi-cupra.jpg',
+    caption: 'Cupra - Frenesi',
+  },
+  {
+    src: '/images/music/malice-mizer-bara-no-seidou.jpg',
+    caption: 'Bara no Seidou - Malice Mizer',
+  },
+];
 ---
 
 <BaseLayout
   title="About — spacechapter"
   description="About the author, amateur radio station, and engineering notebook."
+  noindex={true}
 >
-  <article class="about-page prose">
-    <h1 class="about-name">[Full Name]</h1>
-    <p class="about-callsign mono">[Amateur Radio Callsign]</p>
+  <div class="about-layout">
+    <article class="about-page prose">
+      <div class="about-intro">
+        <h1 class="about-name">Teoman Keleş</h1>
+        <p class="about-callsign mono">Call sign: TA2INF</p>
 
-    <p>[Bio paragraph]</p>
+        <p>
+          Amateur radio operator and researcher interested in signal processing based
+          in Türkiye. I created this space to write and post notes on signals and
+          mathematics behind them.
+        </p>
 
-    <h2>Interests</h2>
-    <ul>
-      <li>[Interests list]</li>
-    </ul>
+        <h2>Interests</h2>
+        <ul>
+          <li>Radio waves</li>
+          <li>Music</li>
+        </ul>
+      </div>
 
-    <h2>Station &amp; Lab Equipment</h2>
-    <ul>
-      <li>[Station / Lab Equipment list]</li>
-    </ul>
+      <div class="about-rest">
+        <h2>Station</h2>
+        <p>
+          Currently have none. I operate RX-only and listen across all bands via WebSDR.
+        </p>
 
-    <h2>Contact</h2>
-    <p>
-      Direct correspondence via ProtonMail:
-      <a href="mailto:your-email@proton.me" class="mono">[your-email@proton.me]</a>
-    </p>
+        <h2>Contact</h2>
+        <p>
+          <a href="mailto:ta2inf@protonmail.com" class="mono">ta2inf@protonmail.com</a>
+        </p>
 
-    <p class="now-cta">
-      <a href="/now" class="now-button">What I&apos;m doing now &rarr;</a>
-    </p>
-  </article>
+        <p class="updates-cta">
+          <a href="/updates" class="updates-button">Updates &rarr;</a>
+        </p>
+      </div>
+    </article>
+
+    <aside class="music-card" aria-label="Music">
+      <h2 class="music-heading">My favourite albums</h2>
+      <div class="album-list">
+        {albums.map((album) => (
+          <figure class="album-item">
+            <img
+              src={album.src}
+              alt={album.caption}
+              width="176"
+              height="176"
+              class="album-cover"
+            />
+            <figcaption class="album-caption">{album.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </aside>
+  </div>
 </BaseLayout>
 
 <style>
+  .about-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 2.25rem;
+    align-items: start;
+  }
+
   .about-name {
     margin: 0 0 0.25rem;
     font-size: 1.65rem;
@@ -52,11 +99,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     margin-bottom: 0.5rem;
   }
 
-  .now-cta {
+  .updates-cta {
     margin-top: 1.75rem;
   }
 
-  .now-button {
+  .updates-button {
     display: inline-block;
     padding: 0.45rem 0.9rem;
     border: 1px solid var(--text-primary);
@@ -65,7 +112,108 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     font-size: 0.95rem;
   }
 
-  .now-button:hover {
+  .updates-button:hover {
     text-decoration: underline;
+  }
+
+  .music-card {
+    border: 1px solid var(--border);
+    background-color: var(--code-bg);
+    padding: 0.8rem;
+  }
+
+  .music-heading {
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+
+  .album-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .album-item {
+    margin: 0;
+  }
+
+  .album-cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    object-fit: cover;
+    border: 1px solid var(--border);
+  }
+
+  .album-caption {
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: var(--text-primary);
+  }
+
+  html[data-theme='black'] .album-cover,
+  html[data-theme='navy'] .album-cover {
+    filter: brightness(0.94) contrast(1.03);
+  }
+
+  @media (max-width: 768px) {
+    .about-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .about-page {
+      display: contents;
+    }
+
+    .about-intro {
+      order: 1;
+    }
+
+    .about-intro ul {
+      margin-bottom: 0.85rem;
+    }
+
+    .music-card {
+      order: 2;
+      width: 100%;
+      max-width: 360px;
+      margin: 0 0 1.5rem;
+      padding: 0.65rem;
+    }
+
+    .music-heading {
+      margin-bottom: 0.55rem;
+    }
+
+    .album-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .album-caption {
+      margin-top: 0.3rem;
+      font-size: 0.76rem;
+      line-height: 1.3;
+    }
+
+    .about-rest {
+      order: 3;
+    }
+
+    .about-rest h2:first-child {
+      margin-top: 0;
+    }
   }
 </style>

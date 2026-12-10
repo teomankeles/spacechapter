@@ -1,0 +1,92 @@
+---
+title: "Why Engineers Choose Higher Frequencies when Measuring Velocity with Radio Waves"
+date: 2026-12-09
+category: "RF & Antennas"
+summary: "Why higher carrier frequencies magnify Doppler shifts and sharpen radial velocity resolution, alongside the oscillator drift and path-loss trade-offs involved."
+thumbnail: "/images/posts/hubble-m88.jpg"
+thumbnailAlt: "Hubble Space Telescope view of spiral galaxy M88"
+heroCaption: "M88, NASA"
+draft: false
+---
+
+We all know that the sound of ambulance sirens' tone drops as it speeds away. It is called the Doppler effect. Yet it is not exclusive to sound, the same principle affects the other waves such as radio waves. So engineers can analyze the Doppler shift to calculate the velocity of a satellite or track a deep-space probe billions of kilometers away, and as we all know, there are frequencies in waves. So that brings the question, do the frequencies affect the Doppler effect?
+
+## The Formula
+
+$$
+\Delta f = -\frac{v_r}{c} f_0
+$$
+
+Here, $f_0$ is the nominal(targeted) frequency. As we can see from the formula, $f_0$ is linearly proportional with $\Delta f$, Doppler shift.
+
+Let's say $v_r$, the speed between receiver and transmitter is 100 m/s
+
+At 144 MHz, the signal shifts would be only 48 Hz.  
+At 1296 MHz while the speed is the same, the shift jumps to 432 Hz, which is ninefold of 48 Hz.  
+At 10.368 GHz, the shift widens to roughly 3,458 Hz.
+
+We can see that higher frequencies spread the signal's trajectory, the Doppler shift. So higher bands allow us to divide that curve into much finer slices, allowing us to analyze more cleanly.
+
+## The Fourier
+
+Another payoff comes when we analyze the signal using the Fourier Transform, which decomposes a time-varying wave into its individual frequency components.
+
+To distinguish two closely spaced frequencies, you must listen for a longer duration. Because,
+
+$$
+\delta f \approx \frac{1}{T}
+$$
+
+Notice that the limit depends on time, not the band. However, when we translate that minimum frequency step into radial velocity resolution, the carrier frequency appears in the denominator.
+
+$$
+\delta v_r \approx \frac{c}{f_0 T}
+$$
+
+So, for a fixed $T$ listening window, moving to higher frequency, shrinks $\delta v_r$, yielding sharper speed measurements. Even better, to achieve a target velocity precision, you need a much shorter observation window. When a satellite moves overhead very quickly, you only have a few minutes to track the target. Higher frequencies let you capture the data in a fraction of the time.
+
+## The Oscillator
+
+Well, if something is terrifically good in engineering, it means there is something terrible behind it.
+
+Theoretically, increasing the frequency is great, but we have to think about what we have in real life: We got oscillators, which do not work perfectly. They drift the frequency because of inaccuracies, which manufacturers report.
+
+$$
+\delta f_{\text{LO}} = \epsilon_{\text{osc}} f_0
+$$
+
+$\delta f_{\text{LO}}$ stands for the local oscillator's frequency drift, $f_0$ for nominal frequency and $\epsilon_{\text{osc}}$ for inaccuracy.
+
+We multiply the inaccuracy with $f_0$ because there is a reference crystal in the oscillator, and the PLL frequency synthesizer multiplies to $f_0$ that we want to achieve. So that means when we get on higher frequencies, we increase the inaccuracy as well, without a stable reference, the receiver's own clock drift masks the motion you are trying to measure.
+
+And of course, we have a solution for that. As a reference, we use GPS-Disciplined Oscillators, anchoring $\epsilon_{\text{osc}}$ so that hardware drift drops to negligible levels.
+
+## The Wavelengths
+
+Do not forget the metaphor, if there is something terrific in engineering, there is something terrible behind it.
+
+Now we have wavelengths as the problem.
+
+$$
+\lambda = c / f_0
+$$
+
+As it is obvious, if $f_0$ increases, it means wavelengths are going shorter. Which increases [Free-Space Path Loss](https://en.wikipedia.org/wiki/Free-space_path_loss)
+
+Shorter wavelengths shrink the effective capture area:
+
+$$
+A_e \propto \lambda^2
+$$
+
+of a basic omnidirectional antenna.
+
+Fortunately, we have a cure for that. For a parabolic dish antenna which has physical diameter as $D$, gain scales with:
+
+$$
+(D/\lambda)^2 \propto f_0^2
+$$
+
+Because shorter wavelengths pack more cycles across the same dish surface, which results in the antenna focusing energy into a narrower beam.
+
+Well, in the end we see that engineering comes off with trade-offs. Just increasing the frequency made us change a lot of things.

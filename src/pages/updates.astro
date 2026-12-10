@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+/**
+ * Add new dated updates at the top of this array.
+ */
+const updateEntries = [
+  {
+    date: 'December 2026',
+    note: 'Setting up spacechapter.com.',
+  },
+];
+---
+
+<BaseLayout
+  title="Updates — spacechapter"
+  description="Short dated updates and notes."
+  noindex={true}
+>
+  <section class="updates-section" aria-label="Updates">
+    <h1 class="updates-heading">Updates</h1>
+    <ol class="updates-list">
+      {updateEntries.map((entry) => (
+        <li class="update-entry">
+          <div class="update-date mono">{entry.date}</div>
+          <p class="update-note">{entry.note}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  .updates-heading {
+    margin: 0 0 1rem;
+    font-size: 1.35rem;
+  }
+
+  .updates-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .update-entry {
+    margin: 0;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .update-entry:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .update-date {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.3rem;
+  }
+
+  .update-note {
+    margin: 0;
+    color: var(--text-primary);
+    line-height: 1.55;
+  }
+</style>

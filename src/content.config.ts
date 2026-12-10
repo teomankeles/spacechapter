@@ -17,6 +17,7 @@ const articles = defineCollection({
     summary: z.string(),
     thumbnail: z.string(),
     thumbnailAlt: z.string().optional(),
+    heroCaption: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });
@@ -31,6 +32,7 @@ const lab = defineCollection({
     summary: z.string(),
     thumbnail: z.string(),
     thumbnailAlt: z.string().optional(),
+    heroCaption: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });

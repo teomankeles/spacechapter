@@ -12,9 +12,22 @@ interface Props {
   category: string;
   readingTime: string;
   headings: MarkdownHeading[];
+  heroImage?: string;
+  heroAlt?: string;
+  heroCaption?: string;
 }
 
-const { title, description, date, category, readingTime, headings } = Astro.props;
+const {
+  title,
+  description,
+  date,
+  category,
+  readingTime,
+  headings,
+  heroImage,
+  heroAlt,
+  heroCaption,
+} = Astro.props;
 ---
 
 <BaseLayout title={`${title} — spacechapter`} description={description}>
@@ -40,6 +53,19 @@ const { title, description, date, category, readingTime, headings } = Astro.prop
     <TableOfContents headings={headings} />
 
     <div class="prose" id="article-prose">
+      {heroImage && (
+        <figure class="article-hero">
+          <img
+            src={heroImage}
+            alt={heroAlt || title}
+            class="article-hero-img"
+            loading="eager"
+          />
+          {heroCaption && (
+            <figcaption class="article-hero-caption">{heroCaption}</figcaption>
+          )}
+        </figure>
+      )}
       <slot />
     </div>
 
@@ -291,5 +317,27 @@ const { title, description, date, category, readingTime, headings } = Astro.prop
     padding: 0.05rem 0.45rem;
     font-size: 0.8rem;
     color: var(--text-primary);
+  }
+
+  .article-hero {
+    margin: 0 0 1.65rem;
+  }
+
+  .article-hero-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border: 1px solid var(--border);
+  }
+
+  .article-hero-caption {
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    font-style: italic;
+    color: var(--text-secondary);
+    opacity: 0.85;
+    text-align: center;
+    line-height: 1.35;
   }
 </style>

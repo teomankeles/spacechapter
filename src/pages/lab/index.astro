@@ -4,7 +4,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import EntryRow from '../../components/EntryRow.astro';
 import { formatDateISO, getReadingTime } from '../../utils/content';
 
-const labEntries = (await getCollection('lab', ({ data }) => !data.draft)).sort(
+const labEntries = (
+  await getCollection('lab', ({ data }) => !data.draft || import.meta.env.DEV)
+).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 ---
@@ -16,7 +18,7 @@ const labEntries = (await getCollection('lab', ({ data }) => !data.draft)).sort(
   <section aria-label="Lab notebook">
     <h1 class="page-title">Lab</h1>
     <p class="page-intro">
-      Hardware builds, antenna tuning measurements, and SDR bench notes.
+      Hardware builds, mostly.
     </p>
 
     {labEntries.length === 0 ? (
