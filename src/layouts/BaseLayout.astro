@@ -7,12 +7,14 @@ interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
+  containerClass?: string;
 }
 
 const {
   title,
   description = 'Technical blog and engineering notebook on RF systems, signal processing, and radio astronomy.',
   noindex = false,
+  containerClass = '',
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -65,7 +67,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <slot name="top" />
-    <div class="site-container">
+    <div class:list={['site-container', containerClass]}>
       <Header currentPath={Astro.url.pathname} />
       <main>
         <slot />

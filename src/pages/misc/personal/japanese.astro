@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Japanese — spacechapter"
+  description="Japanese notes."
+  noindex={true}
+>
+  <article class="japanese-page" lang="ja">
+    <p class="back-nav">
+      <a href="/misc/personal" class="back-link">&larr; personal</a>
+    </p>
+
+    <h1 class="page-title">Japanese</h1>
+
+    <p class="page-placeholder">Soon.</p>
+  </article>
+</BaseLayout>
+
+<style>
+  @font-face {
+    font-family: 'Noto Serif JP';
+    src: url('/fonts/NotoSerifJP-VF.woff2') format('woff2');
+    font-weight: 200 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  .japanese-page {
+    font-family: 'Latin Modern Roman', 'Noto Serif JP', serif;
+  }
+
+  .back-nav {
+    margin: 0 0 1.25rem;
+  }
+
+  .back-link {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .page-title {
+    margin: 0 0 1rem;
+    font-family: 'Latin Modern Roman', 'Noto Serif JP', serif;
+    font-size: 1.65rem;
+  }
+
+  .page-placeholder {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.96rem;
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Misc. — spacechapter"
+  description="Amateur radio tools, references, and miscellaneous resources."
+>
+  <section class="misc-page" aria-label="Miscellaneous resources">
+    <h1 class="page-title">Misc.</h1>
+
+    <section class="misc-group" aria-labelledby="misc-tools-heading">
+      <h2 id="misc-tools-heading" class="group-heading mono">Tools</h2>
+      <p class="group-placeholder">Soon.</p>
+    </section>
+
+    <section class="misc-group" aria-labelledby="misc-links-heading">
+      <h2 id="misc-links-heading" class="group-heading mono">Links</h2>
+      <p class="group-placeholder">Soon.</p>
+    </section>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-title {
+    margin: 0 0 1.4rem;
+    font-size: 1.65rem;
+  }
+
+  .misc-group {
+    padding: 1.15rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .misc-group:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .group-heading {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--text-primary);
+  }
+
+  .group-placeholder {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.96rem;
+  }
+</style>

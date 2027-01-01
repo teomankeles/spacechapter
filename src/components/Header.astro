@@ -9,11 +9,18 @@ const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/articles', label: 'Articles' },
   { href: '/lab', label: 'Lab' },
+  { href: '/misc', label: 'Misc.' },
   { href: '/about', label: 'About' },
 ];
 
 const isActive = (href: string) => {
   if (href === '/') return currentPath === '/';
+  if (
+    href === '/misc' &&
+    (currentPath === '/misc/personal' || currentPath.startsWith('/misc/personal/'))
+  ) {
+    return false;
+  }
   return currentPath === href || currentPath.startsWith(`${href}/`);
 };
 
@@ -322,12 +329,14 @@ const themes = [
     .masthead-right {
       width: 100%;
       justify-content: space-between;
-      gap: 0.5rem;
-      font-size: 0.88rem;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.5rem;
+      font-size: 0.86rem;
     }
 
     .main-nav {
-      gap: 0.65rem;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.6rem;
     }
 
     .nav-divider {

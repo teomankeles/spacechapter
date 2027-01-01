@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Personal — spacechapter"
+  description="Personal pages."
+  noindex={true}
+  containerClass="personal-hub-container"
+>
+  <nav class="personal-links" aria-label="Personal pages">
+    <a href="/misc/personal/albums" class="personal-link">my favourite albums</a>
+    <a href="/misc/personal/japanese" class="personal-link">japanese</a>
+  </nav>
+</BaseLayout>
+
+<style>
+  :global(.site-container.personal-hub-container) {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 1.25rem;
+  }
+
+  :global(.site-container.personal-hub-container main) {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 16vh;
+    padding-bottom: 16dvh;
+  }
+
+  .personal-links {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 4.5rem;
+  }
+
+  .personal-link {
+    font-style: italic;
+    font-size: 1.125rem;
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  .personal-link:hover {
+    opacity: 0.7;
+  }
+
+  @media (max-width: 600px) {
+    .personal-links {
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+  }
+</style>
